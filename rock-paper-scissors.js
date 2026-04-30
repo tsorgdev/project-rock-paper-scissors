@@ -4,80 +4,103 @@ function getComputerChoice() {
     //SEQUENCE Generate random number
     let randInt = Math.random();
     //IF ELSE to determine rock, paper, or scissors based on random number
-    if (randInt < 1/3){
+    if (randInt < 1 / 3) {
         return "rock";
-    } else if (randInt >= 1/3 && randInt < 2/3){
+    } else if (randInt >= 1 / 3 && randInt < 2 / 3) {
         return "paper";
     } else {
         return "scissors";
     }
 }
-//The human is prompted to enter rock, paper, or scissors and returns it's value
-function getHumanChoice(){
-    let choice = prompt("Enter rock, paper, or scissors.");
-    return choice;
-}
 //SEQUENCE initialize variable to track score
 let humanScore = 0;
 let computerScore = 0;
 let round = 0;
-//Logs the scores and round;
-function scoreboard(){
-    //increase the round
+//Updates score and round based on the round winner
+function updateScore(winner) {
     ++round;
-    console.log(`Round ${round} | Human: ${humanScore} | Computer ${computerScore}`);
+    switch (winner) {
+        case "human":
+            ++humanScore;
+            break;
+        case "computer":
+            ++computerScore;
+            break;
+        default:
+            break;
+    }
 }
+//Displays score after round
+function displayScore(winner) {
+    updateScore(winner);
+    if (humanScore === 5) {
+        scoreboard.textContent = `Round ${round} | Human: ${humanScore} | Computer: ${computerScore}
+        You win!`;
+        humanScore = computerScore = round = 0;
+    } else if (computerScore === 5) {
+        scoreboard.textContent = `Round ${round} | Human: ${humanScore} | Computer: ${computerScore}
+        You lose...`;
+        humanScore = computerScore = round = 0;
+    } else {
+        scoreboard.textContent =`Round ${round} | Human: ${humanScore} | Computer: ${computerScore}`;
+    }
+}
+
 //Plays a round of rock paper scissors between human and computer
 //and increments winner's score
-function playRound (humanChoice, computerChoice){
+function playRound(humanChoice) {
+    const computerChoice = getComputerChoice();
+    results.textContent = "Human Choice: " + humanChoice + " | " + "Computer Choice: " + computerChoice[0].toUpperCase() + computerChoice.substring(1);
     humanChoice = humanChoice.toLowerCase();
     //SEQUENCE Exit round if tied
-    if (humanChoice === computerChoice){
+    if (humanChoice === computerChoice) {
+        displayScore();
         return;
     }
     //SWITCH based on computer choice to determine winner
-    switch(computerChoice){
+    switch (computerChoice) {
         case "rock":
-            if (humanChoice === "paper"){
-                ++humanScore;
+            if (humanChoice === "paper") {
+                displayScore("human");
                 return;
-            } else{
-                ++computerScore;
+            } else {
+                displayScore("computer");
                 return;
             }
             break;
         case "paper":
-            if (humanChoice === "scissors"){
-                ++humanScore;
+            if (humanChoice === "scissors") {
+                displayScore("human");
                 return;
-            } else{
-                ++computerScore;
+            } else {
+                displayScore("computer");
                 return;
             }
             break;
         case "scissors":
-            if (humanChoice === "rock"){
-                ++humanScore;
+            if (humanChoice === "rock") {
+                displayScore("human");
                 return;
-            } else{
-                ++computerScore;
+            } else {
+                displayScore("computer");
                 return;
             }
-            break;    
+            break;
     }
+    updateScore();
     return;
 }
-//Plays a five round game of rock-paper-scissors and shows scoreboard
-function playGame (){
-    playRound(getHumanChoice(), getComputerChoice());
-    scoreboard();
-    playRound(getHumanChoice(), getComputerChoice());
-    scoreboard();
-    playRound(getHumanChoice(), getComputerChoice());
-    scoreboard();
-    playRound(getHumanChoice(), getComputerChoice());
-    scoreboard();
-    playRound(getHumanChoice(), getComputerChoice());
-    scoreboard();
-}
-playGame();
+const btns = document.querySelectorAll("button");
+const results = document.querySelector("#result");
+const scoreboard = document.querySelector("#scoreboard");
+
+//Assign a button to call playround with button text for each button
+btns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        playRound(btn.textContent)
+    });
+});
+
+
+
+
